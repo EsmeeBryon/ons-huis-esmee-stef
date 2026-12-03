@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eeeae3;color:#352f29;font:15px/1.45 system-ui,sans-serif}header{padding:12px 16px;background:#faf8f3}h1{font-size:19px;margin:0}p{margin:5px 0}button{padding:6px 12px;margin:3px 4px 3px 0;border:1px solid #85796e;border-radius:6px;background:white;cursor:pointer}button[aria-pressed=true]{background:#4f625c;color:white}#w{height:clamp(320px,64vh,640px)}canvas{display:block;touch-action:none}
 </style></head><body><header>
 <h1>Inkomkast · VDH PL-KD-141</h1>
-<p>206 × 260 × 40 cm. De kast begint helemaal links. De schappen van 20 cm diep komen vóór het rode technische gedeelte. Rechts: twee hangvakken boven elkaar.</p>
+<p>206 × 260 × 40 cm. Links: open legplanken van 20 cm diep, vóór het rode technische gedeelte. Rechts: twee hangers boven elkaar. Geen schuiven of kantelbakken.</p>
 <div id="views"><button data-view="binnen" aria-pressed="true">Binnenkant</button><button data-view="front" aria-pressed="false">Drie deuren</button><button data-view="boven" aria-pressed="false">Bovenaanzicht</button></div>
 <div id="colors">Kleurvoorstel: <button data-c="#BBCAD3" aria-pressed="true">Cold Iron</button><button data-c="#A69A8D" aria-pressed="false">Bain de Boue</button><button data-c="#F1EEE8" aria-pressed="false">Wit</button></div>
 <small>Rood markeert de positie, niet de diepte van de techniek. Vakmaten en hoogtes zijn schematisch. Vrije ruimte en bereikbaarheid nog te bevestigen met VDH. Sleep om te draaien; scroll om te zoomen.</small>
@@ -31,15 +31,19 @@ box(W,H,1,0,0,-1,inside);
 box(43,H-8,.5,2,4,0,mat('#ae534a'));
 box(2,H,D-2,0,0,0,paint);box(2,H,D-2,W-2,0,0,paint);
 const topBoard=box(W,2,D-2,0,H-2,0,paint);
-box(W,2,D-2,0,2,0,paint);box(2,H-6,D-2,split-1,4,0,inside);
-for(const y of [28,54,80,106,210])box(split-3,1.6,S,2,y,D-2-S,oak);
-box(1.6,102,S,44,108,D-2-S,inside);
-for(const y of [96,210])box(W-split-3,1.6,S,split+1,y,D-2-S,oak);
+box(W,2,D-2,0,12,0,paint);box(W,12,2,0,0,D-5,paint);
+box(2,H-16,D-2,split-1,14,0,inside);
+for(const y of [38,64,90,116,195])box(split-3,1.6,S,2,y,D-2-S,oak);
+box(1.6,77.4,S,44,117.6,D-2-S,inside);
+for(const y of [104,195])box(W-split-3,1.6,S,split+1,y,D-2-S,oak);
 // De kleerhangers zijn symbolen zoals op het aanzicht, geen uitgewerkt roedesysteem.
-for(const y of [202,88]){
- const cx=(W+split)/2,pts=[[0,0],[2,2],[2,4],[0,5],[-2,4],[0,7],[0,9],[-15,18],[15,18],[0,9]];
- const geo=new THREE.BufferGeometry().setFromPoints(pts.map(([x,dy])=>new THREE.Vector3(cx+x,y-dy,24)));
- scene.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:'#695037'})));
+const hangerMat=mat('#765e43');
+for(const y of [194,103]){
+ const cx=(W+split)/2;
+ for(const pts of [[[0,0],[2,1],[2,3],[0,4],[-1,5],[0,8]],[[-19,21],[-12,14],[0,8],[12,14],[19,21]]]){
+  const curve=new THREE.CatmullRomCurve3(pts.map(([x,dy])=>new THREE.Vector3(cx+x,y-dy,24)));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve,24,.65,8,false),hangerMat));
+ }
 }
 const doors=new THREE.Group();scene.add(doors);
 for(let i=0;i<3;i++){
