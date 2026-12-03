@@ -3,13 +3,15 @@
 <title>Inkomkast · VDH PL-KD-141</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eeeae3;color:#352f29;font:15px/1.45 system-ui,sans-serif}header{padding:12px 16px;background:#faf8f3}h1{font-size:19px;margin:0}p{margin:5px 0}button{padding:6px 12px;margin:3px 4px 3px 0;border:1px solid #85796e;border-radius:6px;background:white;cursor:pointer}button[aria-pressed=true]{background:#4f625c;color:white}#w{height:clamp(320px,64vh,640px)}canvas{display:block;touch-action:none}
+#w{position:relative;overflow:hidden}#maten{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#maten path{fill:none;stroke:#354c4c;stroke-width:1.5}#maten text{font:bold 13px system-ui,sans-serif;fill:#253d3b;stroke:#fffaf0;stroke-width:4px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:middle}
 </style></head><body><header>
 <h1>Inkomkast · VDH PL-KD-141</h1>
 <p>206 × 260 × 40 cm. Links: open legplanken van 20 cm diep, vóór het rode technische gedeelte. Rechts: twee hangers boven elkaar. Geen schuiven of kantelbakken.</p>
 <div id="views"><button data-view="binnen" aria-pressed="true">Binnenkant</button><button data-view="front" aria-pressed="false">Drie deuren</button><button data-view="boven" aria-pressed="false">Bovenaanzicht</button></div>
+<button id="maatknop" aria-pressed="true">Maatlijnen</button>
 <div id="colors">Kleurvoorstel: <button data-c="#BBCAD3" aria-pressed="true">Cold Iron</button><button data-c="#A69A8D" aria-pressed="false">Bain de Boue</button><button data-c="#F1EEE8" aria-pressed="false">Wit</button></div>
 <small>Rood markeert de positie, niet de diepte van de techniek. Vakmaten en hoogtes zijn schematisch. Vrije ruimte en bereikbaarheid nog te bevestigen met VDH. Sleep om te draaien; scroll om te zoomen.</small>
-</header><div id="w"></div><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
+</header><div id="w"><svg id="maten" aria-hidden="true"></svg></div><script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -27,8 +29,8 @@ const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-100,300,340
 const mat=color=>new THREE.MeshStandardMaterial({color});
 const paint=mat('#BBCAD3'),trim=mat('#BBCAD3'),oak=mat('#c5a581'),inside=mat('#ece5da');
 function box(w,h,d,x,y,z,m,parent=scene){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x+w/2,y+h/2,z+d/2);parent.add(b);return b}
-box(W,H,1,0,0,-1,inside);
-box(43,H-8,.5,2,4,0,mat('#ae534a'));
+box(W,H,1,0,0,0,inside);
+box(43,H-8,.5,2,4,1,mat('#ae534a'));
 box(2,H,D-2,0,0,0,paint);box(2,H,D-2,W-2,0,0,paint);
 const topBoard=box(W,2,D-2,0,H-2,0,paint);
 box(W,2,D-2,0,12,0,paint);box(W,12,2,0,0,D-5,paint);
@@ -54,11 +56,35 @@ for(let i=0;i<3;i++){
   for(const dx of [5,w-6.3])box(1.3,h,.6,x+dx,y,D-.6,trim,doors);
  }
 }
-let az=0,el=0,zoom=1,drag=null;
-function render(){const a=host.clientWidth/host.clientHeight,r=Math.max(467,410/a)*zoom;
- cam.aspect=a;cam.updateProjectionMatrix();cam.position.set(W/2+r*Math.sin(az)*Math.cos(el),H/2+r*Math.sin(el),20+r*Math.cos(az)*Math.cos(el));cam.lookAt(W/2,H/2,20);renderer.render(scene,cam)}
+const overlay=document.getElementById('maten');
+function svg(tag,parent){const node=document.createElementNS(overlay.namespaceURI,tag);parent.appendChild(node);return node}
+function dimension(name,start,end,dx,dy,views){
+ const g=svg('g',overlay),line=svg('path',g),label=svg('text',g);
+ const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end);
+ label.textContent=`${name}${a.distanceTo(b)} cm`;
+ return ()=>{g.style.display=views.includes(activeView)?'':'none';if(!views.includes(activeView))return;
+  const project=v=>{const p=v.clone().project(cam);return [(1+p.x)*host.clientWidth/2,(1-p.y)*host.clientHeight/2]};
+  const [x,y]=project(a),[u,v]=project(b),len=Math.hypot(u-x,v-y)||1,nx=4*(y-v)/len,ny=4*(u-x)/len;
+  line.setAttribute('d',`M${x} ${y}L${u} ${v} M${x-nx} ${y-ny}l${2*nx} ${2*ny} M${u-nx} ${v-ny}l${2*nx} ${2*ny}`);
+  const w=label.getComputedTextLength()/2+4;
+  label.setAttribute('x',Math.max(w,Math.min(host.clientWidth-w,(x+u)/2+dx)));
+  label.setAttribute('y',Math.max(9,Math.min(host.clientHeight-9,(y+v)/2+dy)));
+ }
+}
+let activeView='binnen',az=0,el=0,zoom=1,drag=null;
+const all=['binnen','front','boven'],measures=[
+ dimension('',[0,-8,D],[W,-8,D],0,11,['binnen','front']),
+ dimension('',[0,H+5,0],[W,H+5,0],0,-12,['boven']),
+ dimension('',[-9,0,D],[-9,H,D],-24,0,['binnen','front']),
+ dimension('',[W+8,12,0],[W+8,12,D],20,-10,['binnen']),
+ dimension('',[W+8,H,0],[W+8,H,D],22,0,['boven']),
+ dimension('Plank ',[70,196.6,D-2-S],[70,196.6,D-2],0,-15,['binnen','boven'])
+];
+function render(){const a=host.clientWidth/host.clientHeight,r=Math.max(545,480/a)*zoom;
+ cam.aspect=a;cam.updateProjectionMatrix();cam.position.set(W/2+r*Math.sin(az)*Math.cos(el),H/2+r*Math.sin(el),D/2+r*Math.cos(az)*Math.cos(el));cam.lookAt(W/2,H/2,D/2);renderer.render(scene,cam);measures.forEach(draw=>draw())}
 function select(btn){for(const b of btn.parentNode.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn))}
-function show(view){doors.visible=view==='front';topBoard.visible=view!=='boven';az=0;el=view==='boven'?1.54:0;zoom=1;render()}
+function show(view){activeView=view;doors.visible=view==='front';topBoard.visible=view!=='boven';az=view==='binnen'?.46:0;el=view==='boven'?1.54:view==='binnen'?.24:0;zoom=1;render()}
+document.getElementById('maatknop').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));overlay.style.visibility=on?'visible':'hidden'};
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{select(b);show(b.dataset.view)};
 for(const b of document.querySelectorAll('[data-c]'))b.onclick=()=>{select(b);paint.color.set(b.dataset.c);trim.color.copy(paint.color).multiplyScalar(.78);render()};
 const c=renderer.domElement;
