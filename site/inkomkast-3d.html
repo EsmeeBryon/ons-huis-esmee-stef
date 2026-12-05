@@ -6,6 +6,8 @@
 #w{position:relative;overflow:hidden}#maten{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#maten path{fill:none;stroke:#354c4c;stroke-width:1.5}#maten text{font:bold 13px system-ui,sans-serif;fill:#253d3b;stroke:#fffaf0;stroke-width:4px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:middle}
 </style></head><body><header>
 <h1>Inkomkast · VDH PL-KD-141</h1>
+<p><strong>Blauw: Fluvius, gemeten op 5 december.</strong> 24,8 cm breed × 60,4 cm hoog. Onderkant 136,1 cm, bovenkant 196,5 cm vanaf de vloer. De voorkant ligt 24,1 cm vóór de zwarte achterwand. Positie direct rechts naast het linker verdeelbord; de horizontale afstand tot de muur is schematisch.</p>
+<p>Bij 40 cm kastdiepte vanaf dezelfde achterwand blijft vóór Fluvius hooguit 15,9 cm, nog zonder deur. De getekende plank van 20 cm overlapt daar het toestel. Dit model toont het knelpunt, geen definitieve oplossing: houd bediening en toegang vrij.</p>
 <p>206 × 260 × 40 cm. Links: open legplanken van 20 cm diep, vóór het rode technische gedeelte. Rechts: twee hangers boven elkaar. Geen schuiven of kantelbakken.</p>
 <div id="views"><button data-view="binnen" aria-pressed="true">Binnenkant</button><button data-view="front" aria-pressed="false">Drie deuren</button><button data-view="boven" aria-pressed="false">Bovenaanzicht</button></div>
 <button id="maatknop" aria-pressed="true">Maatlijnen</button>
@@ -31,6 +33,7 @@ const paint=mat('#BBCAD3'),trim=mat('#BBCAD3'),oak=mat('#c5a581'),inside=mat('#e
 function box(w,h,d,x,y,z,m,parent=scene){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x+w/2,y+h/2,z+d/2);parent.add(b);return b}
 box(W,H,1,0,0,0,inside);
 box(43,H-8,.5,2,4,1,mat('#ae534a'));
+box(24.8,60.4,24.1,45,136.1,0,mat('#5491a4'));
 box(2,H,D-2,0,0,0,paint);box(2,H,D-2,W-2,0,0,paint);
 const topBoard=box(W,2,D-2,0,H-2,0,paint);
 box(W,2,D-2,0,12,0,paint);box(W,12,2,0,0,D-5,paint);
