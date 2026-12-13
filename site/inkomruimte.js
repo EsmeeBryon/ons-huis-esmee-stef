@@ -50,8 +50,12 @@ function startRoom(){
   const tech=group();
   // Preserve the measured heights; their sum exceeds the niche height by 1 cm.
   const panels=[[0,118.6,38.9,'#b19b73'],[118.6,77.3,30.8,'#565c59'],[H-65.6,65.6,38.3,'#cccac0']];
-  for(const [y,h,d,c] of panels){box(0,y,0,43,h,d,c,tech);
-    for(const x of [2,40])for(const yy of [y+2,y+h-3])box(x,yy,d,.65,.65,.35,'#535451',tech)}
+  // Only differences between the three door-to-front measurements locate these
+  // faces relative to each other. Their offset from the wall is illustrative.
+  for(const [y,h,fromDoor,c] of panels){
+    const faceZ=5+(38.9-fromDoor);
+    box(0,y,faceZ-.6,43,h,.6,c,tech);
+    for(const x of [2,40])for(const yy of [y+2,y+h-3])box(x,yy,faceZ,.65,.65,.35,'#535451',tech)}
   box(45,136.1,0,24.8,60.4,24.1,'#9bafb1',tech);
   box(47,148,24.1,20.8,16,.6,'#dedfd8',tech);
   for(let i=0;i<6;i++)box(48+i*3,151,24.7,1.7,4,.5,'#424c50',tech);

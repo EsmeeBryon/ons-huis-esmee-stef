@@ -86,7 +86,7 @@ function render(){
   if(mode==='model'){
     const tech=['#a2afb0','#788988','#c6d1cf'],meter=['#81b5be','#588c95','#abcfd3'];
     // Indicative wall plane for comparing depths, not a measured wall-to-front offset.
-    for(const [y,h,d] of [[11,118.6,38.9],[129.6,77.3,30.8],[206.9,53.1,38.3]])board(0,y,-47,43,h,d,tech);
+    for(const [y,h,fromDoor] of [[0,118.6,38.9],[118.6,77.3,30.8],[194.9,65.6,38.3]])board(0,y,-47+5+(38.9-fromDoor)-.6,43,h,.6,tech);
     board(45,136.1,-47,24.8,60.4,24.1,meter);
   }
   board(126.8,8,-47,74.2,249,1,oak);
