@@ -60,8 +60,8 @@ function startRoom(){
   box(47,148,24.1,20.8,16,.6,'#dedfd8',tech);
   for(let i=0;i<6;i++)box(48+i*3,151,24.7,1.7,4,.5,'#424c50',tech);
   for(const x of [80,87])pipe([[x-8,1,14],[x-3,18,17],[x,58,18.1],[x,103,16],[x+5,119,12]],1.3,'#9a805c',tech);
-  for(const y of [35,87,102]){const valve=mesh(new THREE.TorusGeometry(2.4,.65,8,18),'#466e87',tech);valve.position.set(81,y,19)}
   for(let i=0;i<3;i++)pipe([[41+i,247,5],[52+i,215,7],[78+i*2,176,10],[107+i,116,7],[112+i,48,8],[120-i,3,15]],.75,i===1?'#8f9189':'#454745',tech);
+  tekenInkomDetails({THREE,mesh,box,pipe,group,tech,lamp});
   const closet=group(), tops=group(closet), hinges=[];
   // Front faces share z=47; rear edges differ (32 cm versus 0 cm).
   for(const [x,w,d,l,r] of [[0,125,15,5,1.8],[125,81,47,1.8,5]]){
@@ -85,7 +85,7 @@ function startRoom(){
     const tag=document.createElement('span');tag.className='tag';tag.textContent=d+' cm';stage.querySelector('.labels').append(tag);
     tags.push([tag,new THREE.Vector3(x,y+3,47-d/2)]);
   }
-  const presets={room:[102,119,57,.49,.28,510],entry:[86,135,27,1.0,.03,158],tech:[72,126,17,.03,.04,390],top:[103,260,70,0,1.568,355]};
+  const presets={room:[102,119,57,.49,.28,510],entry:[86,135,27,1.0,.03,158],tech:[72,126,17,.03,.04,390],meter:[58,165,17,.12,.02,106],water:[78,62,13,.12,.08,186],top:[103,260,70,0,1.568,355]};
   let state='inside',view='room',az,el,r,drag=null,measure=false;
   const target=new THREE.Vector3();
   function render(){
@@ -107,7 +107,10 @@ function startRoom(){
     render();
   }
   function preset(name){view=name;const [x,y,z,a,e,d]=presets[name];target.set(x,y,z);az=a;el=e;r=d;update()}
-  for(const b of document.querySelectorAll('[data-camera]'))b.onclick=()=>preset(b.dataset.camera);
+  for(const b of document.querySelectorAll('[data-camera]'))b.onclick=()=>{
+    if(['meter','water'].includes(b.dataset.camera)){state='existing';measure=false}
+    preset(b.dataset.camera)
+  };
   for(const b of document.querySelectorAll('[data-state]'))b.onclick=()=>{state=b.dataset.state;if(state==='existing')measure=false;update()};
   document.querySelector('#depth').onclick=()=>{measure=!measure;if(measure){state='inside';preset('top')}else update()};
   function zoom(k){r=THREE.MathUtils.clamp(r*k,65,760);render()}
