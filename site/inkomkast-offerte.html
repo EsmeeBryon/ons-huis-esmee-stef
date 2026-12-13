@@ -1,79 +1,20 @@
 <!doctype html>
 <html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inkomkast in 3D · Maatkasten Online</title>
+<title>Jullie inkom in 3D · vestiaire</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f2eb;color:#322f29;font:16px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:16px}h1{font: bold clamp(24px,5vw,36px) Georgia,serif;margin:8px 0}p{margin:6px 0 12px}nav{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;padding:5px 12px;border:1px solid #867e70;border-radius:20px;background:#fff;color:#322f29;cursor:pointer}button[aria-pressed=true]{background:#344f4b;color:white}svg{display:block;width:100%;height:min(58vh,510px);min-height:290px;background:#fffdf9;border-radius:12px;margin:12px 0;touch-action:pan-y}svg text{font:bold 10px system-ui;fill:#253d3b;stroke:#fffdf9;stroke-width:3px;paint-order:stroke;text-anchor:middle;dominant-baseline:middle}.key{display:inline-block;padding:2px 8px;border-radius:4px;margin:2px}.left{background:#c2d2c8}.right{background:#e8cda7}small{display:block;color:#575149}a{color:#315853}
+*{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#373a32;font:16px/1.45 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:14px}h1{margin:.25em 0;font:normal clamp(27px,4vw,40px) Georgia,serif}p{margin:.5em 0}.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.tools b{min-width:80px}button{font:inherit;background:#fffdf9;color:inherit;border:1px solid #b1aa9c;border-radius:8px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#556158;color:white}.stage{height:clamp(360px,64vh,720px);position:relative;background:#e8e4da;border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}.labels{position:absolute;inset:0;pointer-events:none}.tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#fffbee;border:1px solid #65776e;border-radius:5px;padding:2px 6px;font-size:13px;font-weight:650}small{display:block;color:#57584e}a{color:#34584e}
 </style>
-<main><a href="./">← Huisboek</a><h1>De inkomkast in 3D</h1>
-<p><span class="key left">Links · omkasting 125 × 15 cm</span> <span class="key right">Rechts · garderobe 81 × 47 cm</span><br>Breedte × getekende diepte. Beide delen zijn 260 cm hoog.</p>
-<nav aria-label="Aanzicht"><button data-mode="model" aria-pressed="true">Schuin in 3D</button><button data-mode="plan" aria-pressed="false">Dieptes van boven</button><button data-mode="front" aria-pressed="false">Vooraanzicht</button></nav>
-<svg id="scene" role="img" aria-label="Schaalmodel van de twee kastdelen"></svg>
-<p id="caption" aria-live="polite"></p>
-<small>Nis: 206,4 × 260,5 cm. Model zonder deuren, zodat je het binnenwerk ziet. Plankhoogtes zijn benaderd. We leggen de voorkanten op één lijn om de dieptes te vergelijken; 47 − 15 = 32 cm verschil, niet 32 cm vrije bergruimte. De precieze positie van de voorzieningen is niet ingetekend. <a href="inkom-maatfoto.png">Bekijk de maatfoto van de voorzieningen.</a></small></main>
-<script>
-const svg=document.querySelector('svg'), ns=svg.namespaceURI;
-let mode='model', angle=-0.52, start=null;
-function el(tag,attrs,text){
-  const n=document.createElementNS(ns,tag);
-  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
-  if(text)n.textContent=text;
-  svg.append(n);
-}
-function polygon(points,color){el('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:color,stroke:'#6f7067','stroke-width':0.55})}
-function label(x,y,text){el('text',{x,y},text)}
-const sage=['#c2d2c8','#8ca798','#e0e9e3'], oak=['#e8cda7','#bc9971','#f4e3ca'];
-function render(){
-  svg.replaceChildren();
-  if(mode==='plan'){
-    svg.setAttribute('viewBox','-15 -28 240 96');
-    for(const [x,w,d,c] of [[0,125,15,sage],[125,81,47,oak]]){
-      polygon([[x,0],[x+w,0],[x+w,-d],[x,-d]].map(([a,b])=>[a,b+28]),c[0]);
-      label(x+w/2,28-d/2,d+' cm diep');label(x+w/2,40,w+' cm breed');
-    }
-    label(103,56,'Voorkant · inkom');return;
-  }
-  const a=mode==='front'?0:angle,b=mode==='front'?0:.24;
-  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-  function project([x,y,z]){return [x*ca-z*sa,-y*cb+(x*sa+z*ca)*sb]}
-  const corners=[0,206].flatMap(x=>[0,260].flatMap(y=>[0,-47].map(z=>project([x,y,z]))));
-  const xs=corners.map(v=>v[0]),ys=corners.map(v=>v[1]);
-  svg.setAttribute('viewBox',[Math.min(...xs)-12,Math.min(...ys)-12,Math.max(...xs)-Math.min(...xs)+24,Math.max(...ys)-Math.min(...ys)+40].join(' '));
-  const parts=[];
-  function board(x,y,z,w,h,d,c){
-    const X=x+w,Y=y+h,Z=z+d;
-    const faces=[[[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]]];
-    const side=sa<0?x:X;
-    faces.push([[side,y,z],[side,y,Z],[side,Y,Z],[side,Y,z]],[[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]]);
-    parts.push({x,y,z,X,Y,Z,faces,c});
-  }
-  // Panels extend backwards from a common front (z = 0).
-  for(const [x,w,d,c] of [[0,125,15,sage],[125,81,47,oak]]){
-    const l=x===0?5:1.8,r=x===0?1.8:5;
-    board(x,0,-d,l,260,d,c);board(x+w-r,0,-d,r,260,d,c);
-    board(x+l,0,-d,w-l-r,8,d,c);board(x+l,257,-d,w-l-r,3,d,c);
-  }
-  board(63.3,8,-15,1.8,249,15,sage);
-  board(126.8,8,-47,74.2,249,1,oak);
-  for(const y of [122,159,191,223])board(126.8,y,-46,74.2,1.8,44,oak);
-  board(126.8,117,-25,74.2,1.5,1.5,['#514c45','#48423c','#6a645b']);
-  // Paint separated boards from back to front along the viewing direction.
-  const pending=new Set(parts);
-  function behind(p,q){return p.Z<=q.z || (b>0 && p.Y<=q.y) || (sa>0 && p.X<=q.x) || (sa<0 && p.x>=q.X)}
-  while(pending.size){
-    const p=[...pending].find(q=>![...pending].some(r=>r!==q && behind(r,q) && !behind(q,r))) || pending.values().next().value;
-    for(const i of [1,2,0])polygon(p.faces[i].map(project),p.c[i]);
-    pending.delete(p);
-  }
-  for(const [x,s] of [[62.5,'125 cm'],[165.5,'81 cm']]){const [u,v]=project([x,-12,0]);label(u,v,s)}
-}
-function select(next){
-  mode=next;angle=-.52;
-  for(const btn of document.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
-  document.querySelector('#caption').textContent={model:'Sleep horizontaal om te draaien. Kies ‘Dieptes van boven’ voor de duidelijkste vergelijking.',plan:'Bovenaanzicht zonder deuren: groen is de ondiepe omkasting, beige de diepere garderobe.',front:'Links: twee aangeduide vakken van 59,1 cm, zonder planken. Rechts: één vak van 74,2 cm met legplanken en roede.'}[mode];render();
-}
-for(const btn of document.querySelectorAll('button'))btn.onclick=()=>select(btn.dataset.mode);
-svg.onpointerdown=e=>{if(mode==='model'){start=[e.clientX,angle];svg.setPointerCapture(e.pointerId)}};
-svg.onpointermove=e=>{if(start){angle=Math.max(-1.35,Math.min(1.35,start[1]+(e.clientX-start[0])*.009));render()}};
-svg.onpointerup=svg.onpointercancel=()=>{start=null};
-select('model');
-</script></html>
+<main><a href="./">← Huisboek</a><h1>Jullie inkom in 3D</h1>
+<div class="tools" id="views"><b>Kijk vanaf</b><button data-camera="room">Hele inkom</button><button data-camera="entry">De voordeur</button><button data-camera="tech">Voor de meters</button><button data-camera="top">Bovenaf</button></div>
+<div class="tools" id="states"><b>Toon</b><button data-state="existing">Huidige inkom</button><button data-state="inside">Kast zonder deuren</button><button data-state="open">Deuren open</button><button data-state="closed">Deuren dicht</button></div>
+<div id="stage" class="stage"><div class="labels"></div></div>
+<div class="tools"><button id="minus" aria-label="Uitzoomen">−</button><button id="plus" aria-label="Inzoomen">+</button><button id="depth" aria-pressed="false">Vergelijk 15 en 47 cm</button><span>Sleep om te draaien · scroll om in te zoomen</span></div>
+<p id="status" aria-live="polite"></p>
+<details><summary>Maten van jullie inkomfoto (cm)</summary>
+<ul><li>Nis: 206,4 breed × 260,5 hoog. Diepte bij zwarte achterwand: 47. Van wit vlak tot rechter deurlijst: 54,6.</li>
+<li>Kolom links, telkens 43 breed. Onder: 118,6 hoog × 38,9 diep. Midden: 77,3 hoog × 30,8 diep. Boven: 65,6 hoog × 38,3 diep. De drie hoogtes tellen op tot 261,5; de aansluitingen in het model zijn dus benaderd.</li>
+<li>Fluvius: 24,8 breed × 60,4 hoog × 24,1 diep vanaf de zwarte wand. Onderkant op 136,1 en bovenkant op 196,5 van de vloer.</li>
+<li>Bij de leidingen: 119 hoog en een uitsteek van 19,4 vanaf de zwarte wand. Onderaan staat ook een lokale maat van 11 op de foto; die is niet bij de kasthoogte opgeteld.</li></ul></details>
+<small>Nis opgemeten: 206,4 × 260,5 cm. Kamerbreedte 160 cm volgens het grondplan. Kast en technische toestellen volgen de gekende maten; aansluitingen, posities, wandvlakken, deurzwaai en afwerking zijn schematisch. De omkasting van 15 cm staat aan de voorkant, niet tegen de achterwand. Het diepteverschil is geen vrije bergruimte.</small>
+<p><a href="inkomkast-foto.html">Vergelijk met jullie eigen inkomfoto →</a></p></main>
+<script src="three-r160.min.js"></script><script src="inkomruimte.js"></script></html>
