@@ -59,7 +59,6 @@ function startRoom(){
   box(45,136.1,0,24.8,60.4,24.1,'#9bafb1',tech);
   box(47,148,24.1,20.8,16,.6,'#dedfd8',tech);
   for(let i=0;i<6;i++)box(48+i*3,151,24.7,1.7,4,.5,'#424c50',tech);
-  for(const x of [80,87])pipe([[x-8,1,14],[x-3,18,17],[x,58,18.1],[x,103,16],[x+5,119,12]],1.3,'#9a805c',tech);
   for(let i=0;i<3;i++)pipe([[41+i,247,5],[52+i,215,7],[78+i*2,176,10],[107+i,116,7],[112+i,48,8],[120-i,3,15]],.75,i===1?'#8f9189':'#454745',tech);
   tekenInkomDetails({THREE,mesh,box,pipe,group,tech,lamp});
   const closet=group(), tops=group(closet), hinges=[];
@@ -85,12 +84,12 @@ function startRoom(){
     const tag=document.createElement('span');tag.className='tag';tag.textContent=d+' cm';stage.querySelector('.labels').append(tag);
     tags.push([tag,new THREE.Vector3(x,y+3,47-d/2)]);
   }
-  const presets={room:[102,119,57,.49,.28,510],entry:[86,135,27,1.0,.03,158],tech:[72,126,17,.03,.04,390],meter:[58,165,17,.12,.02,106],water:[78,62,13,.12,.08,186],top:[103,260,70,0,1.568,355]};
+  const presets={room:[102,119,57,.49,.28,510],entry:[86,135,27,1.0,.03,158],tech:[72,126,17,.03,.04,390],meter:[58,165,17,.12,.02,106],water:[83,61,13,.025,.02,173],top:[103,260,70,0,1.568,355]};
   let state='inside',view='room',az,el,r,drag=null,measure=false;
   const target=new THREE.Vector3();
   function render(){
     const aspect=stage.clientWidth/stage.clientHeight;
-    const dist=r*(view==='entry'?1:Math.max(1,.96/aspect));
+    const dist=r*(view==='entry'?1:Math.max(1,(view==='water'?.59:.96)/aspect));
     cam.aspect=aspect;cam.updateProjectionMatrix();cam.position.set(target.x+dist*Math.cos(el)*Math.sin(az),target.y+dist*Math.sin(el),target.z+dist*Math.cos(el)*Math.cos(az));cam.lookAt(target);
     back.visible=cam.position.z>=0;left.visible=cam.position.x>=0;right.visible=cam.position.x<=W;opposite.visible=cam.position.z<=Z;
     lamp.visible=view==='room' && cam.position.y<H+75;
@@ -119,6 +118,7 @@ function startRoom(){
   c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};
   c.onpointermove=e=>{if(drag){az-=(e.clientX-drag[0])*.008;el=THREE.MathUtils.clamp(el+(e.clientY-drag[1])*.007,-.08,1.569);drag=[e.clientX,e.clientY];render()}};
   c.onlostpointercapture=()=>drag=null;c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.sign(e.deltaY)*.09))},{passive:false});
-  new ResizeObserver(()=>{renderer.setSize(stage.clientWidth,stage.clientHeight,false);render()}).observe(stage);preset('room');
+  new ResizeObserver(()=>{renderer.setSize(stage.clientWidth,stage.clientHeight,false);render()}).observe(stage);
+  if(location.hash==='#water'){state='existing';preset('water')}else preset('room');
 }
 try{startRoom()}catch(error){stage.textContent='Het 3D-model kan hier niet starten. Open de fotovergelijking hieronder of gebruik een browser met WebGL.';throw error}

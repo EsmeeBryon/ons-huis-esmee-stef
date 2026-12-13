@@ -45,22 +45,46 @@ function tekenInkomDetails({THREE,mesh,box,pipe,group,tech,lamp}) {
   box(0,0,0,9,10,.12,'#efeee4',card);
   for(let i=0;i<9;i++)box(1+i*.36,2,.13,.12,3,.04,black,card);
   box(44.5,135.2,4,27,.7,21,'#636763',tech);
-  // Water assembly: metal couplings, open handwheels, in-line meter and blue lever.
-  pipe([[82,107,14],[84.3,116,12],[88,118,11],[90,116,12],[90.8,110,14]],1.3,steel,tech);
-  for(const [x,y] of [[80,104],[80,96],[80,84],[80,76],[80,59],[80,50],[80,30],[87,105],[87,74],[87,33],[87,15]]){
-    cyl(tech,x,y,17,1.95,2.8,x===80?brass:steel,false,6);
+  // Trace the silhouettes in the close-up (image coordinates). Depths without
+  // a measurement are illustrative, not inferred pipework behind the wall.
+  const X=u=>49+u*.222, Y=v=>(540-v)*.222, cyan='#128bb8', copper='#846044';
+  const trace=(pts,r,c)=>pipe(pts.map(([u,v,z])=>[X(u),Y(v),z]),r,c,tech);
+  const sleeve=(u,v,r,h,c,z=12)=>cyl(tech,X(u),Y(v),z,r,h,c,false,8);
+  trace([[130,40,12],[128,93,13],[126,215,14],[128,325,14],[127,410,14],[123,510,9]],1.55,brass);
+  trace([[90,15,8],[110,15,8],[119,25,10],[130,40,12]],1.2,brass);
+  trace([[127,415,14],[125,463,12],[121,516,8]],1.6,black);
+  for(const v of [85,104,121,147,177,200,217,247,268,292,356,374,421])sleeve(128,v,2,2.4,v<260?brass:steel,14);
+  for(const [u,v,r,col] of [[130,130,1.9,blue],[131,160,2.75,steel],[125,207,2.6,blue]]){
+    const x=X(u),y=Y(v);cyl(tech,x,y,16,1.2,4,col,true);ring(tech,x,y,18.7,r,.68,col);
+    for(let j=0;j<3;j++){const a=j*Math.PI*2/3;pipe([[x,y,18.7],[x+r*Math.cos(a),y+r*Math.sin(a),18.7]],.39,col,tech)}
+    cyl(tech,x,y,18.9,.65,.7,brass,true);
   }
-  for(const y of [83,95,101]){
-    cyl(tech,80,y,17.1,1.1,4,brass,true);ring(tech,80,y,18.75,2.45,.46,blue);
-    for(let j=0;j<3;j++){const a=j*Math.PI*2/3;
-      pipe([[80,y,18.75],[80+2.35*Math.cos(a),y+2.35*Math.sin(a),18.75]],.28,blue,tech)}
+  box(X(114),Y(228),16,6.6,1.5,1.25,cyan,tech);
+  box(X(119),Y(266),16,1.3,2.4,1.1,cyan,tech);
+  box(X(114),Y(353),12.8,6.4,13.4,5,'#e3e3da',tech);
+  box(X(117),Y(316),17.85,4.4,.7,.1,'#a2aaa6',tech);
+  box(X(108),Y(349),14,1.5,4.9,2.5,cyan,tech);
+  oval(tech,X(124),Y(401),16,6.8,10.8,5.1,'#449fc2');
+  oval(tech,X(128),Y(417),17.3,4.4,3.8,3.5,cyan);
+  trace([[180,60,8],[182,132,9],[175,234,10],[169,323,10],[164,388,11],[165,446,12]],1.55,copper);
+  trace([[164,443,12],[164,468,12],[167,535,13]],1.65,cyan);
+  trace([[167,408,11],[189,411,11],[195,424,12],[195,454,12]],1,steel);
+  trace([[195,452,12],[191,479,14],[181,525,17]],1.5,cyan);
+  for(const [u,v] of [[168,368],[163,401],[165,440],[195,451]])sleeve(u,v,1.8,2.5,steel);
+  trace([[181,113,13],[182,140,17],[165,171,18],[125,184,18],[53,187,18],[45,192,18],[116,193,18],[163,183,17]],.8,'#c8cbc2');
+  for(let i=0;i<3;i++){
+    const loop=ring(tech,X(137+i*3),Y(42-i*3),12+i*.45,7.8,.34,'#e1e0cf');loop.scale.y=1.13;loop.rotation.z=.25*i;
+    trace([[173+i*3,98,9],[185+i*2,167,10],[174+i*3,235,11],[163+i*2,294,12],[164+i*3,314,12],[178+i*3,298,11],[192+i*2,241,10]],.35,'#bfc1b6');
   }
-  oval(tech,80,40,16.9,5.2,7.2,4.8,blue);
-  cyl(tech,80,40.5,19,1.95,.8,'#d1dada',true);
-  box(77.8,51,16,4.4,5,3,'#e1e2d7',tech);
-  box(76,49,17,7.4,1.1,1.2,blue,tech);
-  pipe([[87,19,10],[91,14,9],[91,3,15]],1.35,'#527d95',tech);
-  pipe([[80,86,17],[72,83,17],[63,81,12],[72,82,9],[82,86,12],[87,99,15]],.62,'#d3d4c8',tech);
+  // Separate right-hand pair with bent metal heads, red handles and blue sleeves.
+  for(const [u,bottom,col] of [[267,388,'#ba9b8b'],[293,530,'#c34847']]){
+    trace([[u,338,9],[u,359,11],[u-3,383,12],[u-4,Math.min(bottom,452),12]],1.45,'#e0e0d7');
+    sleeve(u,351,2.1,3.5,steel,11);sleeve(u-1,373,1.85,2.7,steel);
+    box(X(u-7),Y(373),13,1.3,3.8,1.4,col,tech);
+    if(bottom>400)trace([[u-4,452,12],[u-4,480,12],[u-5,523,12]],1.6,cyan);
+  }
+  trace([[260,356,11],[262,337,10],[273,332,9],[291,332,9],[302,336,9]],1.75,steel);
+  trace([[179,38,5],[193,109,6],[228,183,7],[262,233,6],[298,304,6]],.72,'#536360');
   // Loose cable coils on the board and the service entries at floor level.
   pipe([[45,194,5],[49,201,4],[62,203,4],[70,194,4],[77,179,5],[76,159,6]],.95,black,tech);
   for(let i=0;i<3;i++)pipe([[42,253,4+i],[51+i,227,5],[73+i,180,7+i],[88+i,151,7+i],[97+i,131,8],[91+i,119,10]],.32,i===0?'#a5a9a6':'#d6d5ca',tech);
