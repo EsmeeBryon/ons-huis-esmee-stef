@@ -1,5 +1,5 @@
 'use strict';
-function tekenInkomDetails({THREE,mesh,box,pipe,group,tech,lamp,scene}) {
+function tekenInkomDetails({THREE,mesh,box,pipe,group,tech,lamp}) {
   const brass='#9f8252', steel='#afb3aa', black='#353b39', blue='#6896aa';
   function ring(parent,x,y,z,r,wire,col,flat=false){
     const m=mesh(new THREE.TorusGeometry(r,wire,8,32),col,parent);m.position.set(x,y,z);
@@ -85,17 +85,4 @@ function tekenInkomDetails({THREE,mesh,box,pipe,group,tech,lamp,scene}) {
     oval(lamp,x,-33.5,0,2.1,4.9,2.1,'#efe6cb');
   }
   oval(lamp,0,-52.5,0,2,2.8,2,brass);
-  // Temporary site equipment belongs only to the current-state view.
-  const site=group(scene);site.position.set(153,0,24);
-  for(const x of [0,36])for(const z of [0,20])box(x,0,z,1.3,20,1.3,steel,site);
-  box(-1,18,-1,40,67,24,'#c4c6bf',site);box(1,20,23,36,62,1,'#dedfd7',site);
-  box(3,23,24,32,12,.45,'#354845',site);box(3,76,24,13,3,.2,'#d5bd71',site);
-  const windowFrame=box(25,51,24,10,18,1,'#5d645e',site);
-  box(windowFrame.position.x-4,52,25,8,15,.6,'#a4aaa0',site);
-  for(const [x,y,r,col] of [[2,47,3.5,'#a25148'],[3,56,2.8,'#ad534a'],[3,64,2,'#4c7395'],[3,69,2,'#4c7395']]){
-    cyl(site,x,y,25,r,3.7,col,true);ring(site,x,y,27,r,.4,'#898579');
-  }
-  pipe([[2,47,27],[-3,43,28],[-9,31,23],[-16,4,20],[-35,1,16]],.9,black,site);
-  box(1,85,2,34,.5,20,'#edeadd',site);
-  return site;
 }
