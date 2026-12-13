@@ -6,10 +6,11 @@
 </style>
 <main><a href="./">← Huisboek</a><h1>De inkomkast in 3D</h1>
 <p><span class="key left">Links · omkasting 125 × 15 cm</span> <span class="key right">Rechts · garderobe 81 × 47 cm</span><br>Breedte × getekende diepte. Beide delen zijn 260 cm hoog.</p>
-<nav aria-label="Aanzicht"><button data-mode="model" aria-pressed="true">Schuin in 3D</button><button data-mode="plan" aria-pressed="false">Dieptes van boven</button><button data-mode="front" aria-pressed="false">Vooraanzicht</button></nav>
+<nav aria-label="Jullie inkom op foto"><button data-mode="open" aria-pressed="true">Kast open op foto</button><button data-mode="closed" aria-pressed="false">Deuren dicht op foto</button><button data-mode="photo" aria-pressed="false">Huidige inkom</button></nav>
+<nav aria-label="Schaalmodel" style="margin-top:7px"><button data-mode="model" aria-pressed="false">Schuin in 3D</button><button data-mode="plan" aria-pressed="false">Dieptes van boven</button><button data-mode="front" aria-pressed="false">Vooraanzicht</button></nav>
 <svg id="scene" role="img" aria-label="Schaalmodel van de twee kastdelen"></svg>
 <p id="caption" aria-live="polite"></p>
-<small>Nis: 206,4 × 260,5 cm. Model zonder deuren, zodat je het binnenwerk ziet. Plankhoogtes zijn benaderd. We leggen de voorkanten op één lijn om de dieptes te vergelijken; 47 − 15 = 32 cm verschil, niet 32 cm vrije bergruimte. De precieze positie van de voorzieningen is niet ingetekend. <a href="inkom-maatfoto.png">Bekijk de maatfoto van de voorzieningen.</a></small></main>
+<small>Nis: 206,4 × 260,5 cm. De fotomontage toont de indeling bij benadering, niet de exacte frontlijn of een montageplan. Plankhoogtes, frontkleur en groeven zijn illustratief. In het schaalmodel liggen de voorkanten op één lijn; 47 − 15 = 32 cm verschil, niet 32 cm vrije bergruimte. <a href="inkom-maatfoto.png">Bekijk de volledige maatfoto.</a></small></main>
 <script>
 const svg=document.querySelector('svg'), ns=svg.namespaceURI;
 let mode='model', angle=-0.52, start=null;
@@ -22,8 +23,37 @@ function el(tag,attrs,text){
 function polygon(points,color){el('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:color,stroke:'#6f7067','stroke-width':0.55})}
 function label(x,y,text){el('text',{x,y},text)}
 const sage=['#c2d2c8','#8ca798','#e0e9e3'], oak=['#e8cda7','#bc9971','#f4e3ca'];
+function entryPhoto(){
+  svg.setAttribute('viewBox','0 0 750 1000');
+  el('image',{href:'inkom-maatfoto.png',x:0,y:0,width:750,height:1198});
+  if(mode==='photo')return;
+  // Map the elevation onto the four approximate corners of the measured photo.
+  function pt(x,y){const t=y/260;return [14+28*t+(714-28*t)*x/206,29+953*t]}
+  function panel(x,y,w,h,fill){
+    const pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([u,v])=>pt(u,v));
+    polygon(pts,fill);
+  }
+  const trim='#d4cbbd',front='#e3dbcf',seam='#a79e91';
+  panel(0,0,206,3,trim);panel(0,252,206,8,trim);
+  panel(0,3,5,249,trim);panel(201,3,5,249,trim);
+  if(mode==='closed'){
+    for(const [x,w] of [[5,59.1],[64.1,59.1],[123.2,38.9],[162.1,38.9]]){
+      panel(x,3,w,249,front);panel(x,3,.45,249,seam);
+      for(let j=1;j<=3;j++)panel(x+w*j/4,3,.24,249,'#c7beb2');
+    }
+    return;
+  }
+  panel(63.3,3,1.8,249,trim);panel(123.2,3,3.6,249,trim);
+  // The left openings stay transparent: their actual contents are the photo.
+  panel(126.8,3,74.2,249,'#d7cbbc');
+  for(const y of [37,69,101,138,250]){
+    panel(126.8,y-2.8,74.2,2.8,'#ebe2d5');panel(126.8,y,74.2,1.5,trim);
+  }
+  panel(128,142,71.8,1.2,'#514c45');
+}
 function render(){
   svg.replaceChildren();
+  if(['photo','open','closed'].includes(mode)){entryPhoto();return}
   if(mode==='plan'){
     svg.setAttribute('viewBox','-15 -28 240 96');
     for(const [x,w,d,c] of [[0,125,15,sage],[125,81,47,oak]]){
@@ -53,6 +83,12 @@ function render(){
     board(x+l,0,-d,w-l-r,8,d,c);board(x+l,257,-d,w-l-r,3,d,c);
   }
   board(63.3,8,-15,1.8,249,15,sage);
+  if(mode==='model'){
+    const tech=['#a2afb0','#788988','#c6d1cf'],meter=['#81b5be','#588c95','#abcfd3'];
+    // Indicative wall plane for comparing depths, not a measured wall-to-front offset.
+    for(const [y,h,d] of [[11,118.6,38.9],[129.6,77.3,30.8],[206.9,53.1,38.3]])board(0,y,-47,43,h,d,tech);
+    board(45,136.1,-47,24.8,60.4,24.1,meter);
+  }
   board(126.8,8,-47,74.2,249,1,oak);
   for(const y of [122,159,191,223])board(126.8,y,-46,74.2,1.8,44,oak);
   board(126.8,117,-25,74.2,1.5,1.5,['#514c45','#48423c','#6a645b']);
@@ -69,11 +105,12 @@ function render(){
 function select(next){
   mode=next;angle=-.52;
   for(const btn of document.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
-  document.querySelector('#caption').textContent={model:'Sleep horizontaal om te draaien. Kies ‘Dieptes van boven’ voor de duidelijkste vergelijking.',plan:'Bovenaanzicht zonder deuren: groen is de ondiepe omkasting, beige de diepere garderobe.',front:'Links: twee aangeduide vakken van 59,1 cm, zonder planken. Rechts: één vak van 74,2 cm met legplanken en roede.'}[mode];render();
+  const captions={open:'Jullie eigen maatfoto met de omkasting ervoor. Links kijk je door de twee openingen naar jullie echte installaties; rechts zie je de garderobe.',closed:'Zo oogt het front dicht in dezelfde nis. De lichte MDF-kleur en verticale groeven zijn een stijlvoorbeeld, geen bevestigde bestelling.',photo:'Jullie huidige inkom, zonder het getekende meubel. De stippellijn markeert de plaats van de Fluvius-kast.',model:'Sleep om te draaien. Grijs: bestaande kasten; blauw: Fluvius. Posities en wandvlak zijn schematisch, niet geschikt om spelingen af te lezen. Leidingen zie je op de foto.',plan:'Bovenaanzicht zonder deuren: groen is de ondiepe omkasting, beige de diepere garderobe.',front:'Links: twee aangeduide vakken van 59,1 cm, zonder planken. Rechts: één vak van 74,2 cm met legplanken en roede.'};
+  document.querySelector('#caption').textContent=captions[mode];svg.setAttribute('aria-label',captions[mode]);render();
 }
 for(const btn of document.querySelectorAll('button'))btn.onclick=()=>select(btn.dataset.mode);
 svg.onpointerdown=e=>{if(mode==='model'){start=[e.clientX,angle];svg.setPointerCapture(e.pointerId)}};
 svg.onpointermove=e=>{if(start){angle=Math.max(-1.35,Math.min(1.35,start[1]+(e.clientX-start[0])*.009));render()}};
 svg.onpointerup=svg.onpointercancel=()=>{start=null};
-select('model');
+select('open');
 </script></html>
